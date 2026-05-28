@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Informasi Stok Gudang Multi-Lokasi</title>
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome untuk Ikon Menarik -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-slate-50 font-sans antialiased text-slate-800">
+
+    <!-- Wrapper Layout Utama: Menggunakan Flexbox untuk Sidebar -->
+    <div class="flex flex-col md:flex-row min-h-screen">
+
+        <!-- MENU SAMPING KIRI (SIDEBAR) - RESPONSIVE & COLLAPSIBLE -->
+        <aside class="w-full md:w-64 bg-slate-900 text-slate-300 flex flex-col border-r border-slate-800 shrink-0 transition-all duration-300">
+            <!-- Header Sidebar / Logo -->
+            <div class="p-5 bg-slate-950 flex items-center justify-between md:justify-start gap-3">
+                <div class="flex items-center gap-3 overflow-hidden">
+                    <div class="shrink-0">
+                        <img src="/images/logo-perusahaan.png" alt="Logo Gudang" class="w-10 h-10 object-contain rounded-lg">
+                    </div>
+                    <div id="brand-info" class="transition-opacity duration-200">
+                        <h1 id="brand-text" class="text-lg font-bold text-white tracking-tight whitespace-nowrap">Stock On Site</h1>
+                        <p id="brand-sub" class="text-[10px] text-slate-400 whitespace-nowrap">Sistem Stok Multi-Lokasi</p>
+                    </div>
+                </div>
+                <!-- Indikator Mobile -->
+                <div class="md:hidden flex items-center gap-1 bg-blue-900/50 px-2 py-1 rounded text-[10px] font-semibold text-blue-300">
+                    <span class="w-1.5 h-1.5 bg-emerald-400 rounded-full animate-ping"></span>
+                    <span>Live</span>
+                </div>
+            </div>
+
+            <!-- Navigasi Menu Samping -->
+            <nav class="flex-1 p-4 space-y-1.5">
+                <p id="nav-heading" class="text-[10px] font-semibold text-slate-500 uppercase px-3 mb-2 tracking-wider whitespace-nowrap">Navigasi Utama</p>
+                
+                <!-- Menu Dashboard -->
+                <button onclick="switchPage('dashboard')" id="btn-menu-dashboard" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-150 bg-blue-600 text-white">
+                    <i class="fa-solid fa-chart-pie text-lg w-5 text-center shrink-0"></i>
+                    <span class="whitespace-nowrap">Dashboard Stok</span>
+                </button>
+
+                <!-- Menu CRUD Lokasi Gudang -->
+                <button onclick="switchPage('lokasi')" id="btn-menu-lokasi" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-150 text-slate-300 hover:bg-slate-800 hover:text-white">
+                    <i class="fa-solid fa-map-location-dot text-lg w-5 text-center shrink-0"></i>
+                    <span class="whitespace-nowrap">Kelola Lokasi</span>
+                </button>
+
+                <!-- Menu CRUD Katalog Barang -->
+                <button onclick="switchPage('barang')" id="btn-menu-barang" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-150 text-slate-300 hover:bg-slate-800 hover:text-white">
+                    <i class="fa-solid fa-boxes-stacked text-lg w-5 text-center shrink-0"></i>
+                    <span class="whitespace-nowrap">Katalog Barang</span>
+                </button>
+
+                <!-- Menu CRUD Stok Barang -->
+                <button onclick="switchPage('stok')" id="btn-menu-stok" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-150 text-slate-300 hover:bg-slate-800 hover:text-white">
+                    <i class="fa-solid fa-list-check text-lg w-5 text-center shrink-0"></i>
+                    <span class="whitespace-nowrap">Manajemen Stok</span>
+                </button>
+            </nav>
+
+            <!-- Tombol Minimize Sidebar (Desktop Only) -->
+            <button onclick="toggleSidebar()" class="hidden md:flex items-center justify-center gap-2 p-3 bg-slate-950 hover:bg-slate-800 rounded-xl text-slate-400 hover:text-white mx-4 mb-4 transition duration-150 border border-slate-800">
+                <i id="sidebar-toggle-icon" class="fa-solid fa-chevron-left"></i>
+                <span id="sidebar-toggle-text" class="text-xs font-semibold whitespace-nowrap">Sembunyikan</span>
+            </button>
+
+            <!-- Footer Sidebar / Info Koneksi Database -->
+            <div class="p-4 bg-slate-950 border-t border-slate-800 text-xs">
+                <p id="db-label" class="text-slate-500 mb-2 font-medium">Status Integrasi:</p>
+                <div id="db-status-badge" class="px-2.5 py-2 rounded-lg flex items-center gap-2 transition-all duration-300 bg-slate-900 border border-slate-800">
+                    <span id="db-status-dot" class="w-2.5 h-2.5 rounded-full bg-slate-500 shrink-0"></span>
+                    <span id="db-status-text" class="text-[11px] font-medium text-slate-400 whitespace-nowrap">Memeriksa...</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- KONTEN AREA KANAN -->
+        <div class="flex-1 flex flex-col overflow-hidden">
+            
+            <!-- Topbar Mobile Only -->
+            <header class="bg-blue-600 text-white shadow-md p-4 flex md:hidden justify-between items-center">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-warehouse text-lg"></i>
+                    <span class="font-bold text-sm">Stock On Site Mobile</span>
+                </div>
+                <div class="flex items-center gap-2 text-xs bg-blue-700 px-2.5 py-1 rounded-full">
+                    <span class="w-2 h-2 bg-emerald-400 rounded-full animate-pulse"></span>
+                    <span id="mobile-status">Simulasi</span>
+                </div>
+            </header>
+
+            <!-- Area Isi Halaman Utama -->
+            <main class="flex-1 p-4 md:p-6 overflow-y-auto">
+                
+                <!-- Notifikasi Banner -->
+                <div id="notif-box" class="hidden mb-6 p-4 rounded-xl text-white font-medium flex items-center justify-between shadow-sm transition-all duration-300 animate-bounce">
+                    <div class="flex items-center gap-2">
+                        <i id="notif-icon" class="fa-solid"></i>
+                        <span id="notif-text"></span>
+                    </div>
+                    <button onclick="closeNotif()" class="text-white hover:text-slate-200">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <!-- 1. HALAMAN DASHBOARD & TABEL STOK -->
+                <div id="page-dashboard" class="space-y-6">
+                    <div>
+                        <h2 class="text-2xl font-bold text-slate-800">Ringkasan Stok Aktual</h2>
+                        <p class="text-xs text-slate-500">Informasi sisa unit barang baru dan layak pakai di seluruh lokasi penyimpanan</p>
+                    </div>
+
+                    <!-- Statistik Ringkas -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 flex items-center gap-4">
+                            <div class="p-3 bg-blue-50 text-blue-600 rounded-lg">
+                                <i class="fa-solid fa-boxes-stacked text-2xl"></i>
+                            </div>
+                            <div>
+                                <span class="text-slate-500 text-xs font-medium block">Total Unit Baru</span>
+                                <span id="stat-baru" class="text-2xl font-bold text-slate-800">0 unit</span>
+                            </div>
+                        </div>
+
+                        <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 flex items-center gap-4">
+                            <div class="p-3 bg-amber-50 text-amber-600 rounded-lg">
+                                <i class="fa-solid fa-recycle text-2xl"></i>
+                            </div>
+                            <div>
+                                <span class="text-slate-500 text-xs font-medium block">Total Unit Bekas (Layak)</span>
+                                <span id="stat-bekas" class="text-2xl font-bold text-slate-800">0 unit</span>
+                            </div>
+                        </div>
+
+                        <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 flex items-center gap-4">
+                            <div class="p-3 bg-emerald-50 text-emerald-600 rounded-lg">
+                                <i class="fa-solid fa-map-location-dot text-2xl"></i>
+                            </div>
+                            <div>
+                                <span class="text-slate-500 text-xs font-medium block">Lokasi Gudang Aktif</span>
+                                <span id="stat-lokasi" class="text-2xl font-bold text-slate-800">0 Gudang</span>
+                            </div>
+                        </div>
+
+                        <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 flex items-center gap-4">
+                            <div class="p-3 bg-indigo-50 text-indigo-600 rounded-lg">
+                                <i class="fa-solid fa-list text-2xl"></i>
+                            </div>
+                            <div>
+                                <span class="text-slate-500 text-xs font-medium block">Total Jenis Barang</span>
+                                <span id="stat-barang" class="text-2xl font-bold text-slate-800">0 Jenis</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                        <!-- Panel Kiri: Form Transaksi -->
+                        <div class="lg:col-span-4 flex flex-col gap-6">
+                            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                                <h2 class="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
+                                    <i class="fa-solid fa-circle-minus text-rose-500"></i>
+                                    Pencatatan Barang Keluar (Dipakai)
+                                </h2>
+                                <form id="form-keluar" onsubmit="prosesBarangKeluar(event)" class="space-y-4">
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Pilih Barang, Lokasi & Kondisi</label>
+                                        <select id="select-stok-keluar" required class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                            <option value="">Sedang memuat data...</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Jumlah Pemakaian</label>
+                                        <input type="number" id="jumlah-keluar" required min="1" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Masukkan angka contoh: 5">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Keterangan Penggunaan</label>
+                                        <textarea id="ket-keluar" required class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Operasional staf lapangan..." rows="2"></textarea>
+                                    </div>
+                                    <button type="submit" class="w-full bg-rose-500 text-white p-3 rounded-xl font-bold text-sm hover:bg-rose-600 transition shadow-md shadow-rose-100">
+                                        <i class="fa-solid fa-paper-plane mr-1"></i> Simpan Transaksi Keluar
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+
+                        <!-- Panel Kanan: Ringkasan Tabel -->
+                        <div class="lg:col-span-8 flex flex-col gap-6">
+                            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                                <div class="p-6 border-b border-slate-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                                    <h3 class="text-base font-bold text-slate-800">Status Stok Tersebar</h3>
+                                    <div class="flex gap-2 w-full sm:w-auto">
+                                        <select id="filter-gudang" onchange="renderTabelDanDropdown()" class="p-2 bg-slate-50 border border-slate-200 rounded-lg text-xs">
+                                            <option value="semua">Semua Lokasi</option>
+                                        </select>
+                                        <select id="filter-kondisi" onchange="renderTabelDanDropdown()" class="p-2 bg-slate-50 border border-slate-200 rounded-lg text-xs">
+                                            <option value="semua">Semua Kondisi</option>
+                                            <option value="Baru">Baru Only</option>
+                                            <option value="Bekas Layak Pakai">Bekas Layak Pakai</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="overflow-x-auto">
+                                    <table class="w-full text-left border-collapse">
+                                        <thead>
+                                            <tr class="bg-slate-50 text-slate-500 text-xs font-bold uppercase tracking-wider border-b border-slate-100">
+                                                <th class="p-4">Nama Barang</th>
+                                                <th class="p-4">Lokasi Gudang</th>
+                                                <th class="p-4">Kondisi</th>
+                                                <th class="p-4 text-right">Jumlah Stok</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="tabel-stok" class="divide-y divide-slate-100 text-sm">
+                                            <tr>
+                                                <td colspan="4" class="p-4 text-center text-slate-400">Memuat data...</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            
+                            <!-- Log Histori -->
+                            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                                <h3 class="text-sm font-bold text-slate-700 mb-3 flex items-center justify-between">
+                                    <span><i class="fa-solid fa-clock-rotate-left text-slate-400 mr-1"></i> Log Histori Transaksi</span>
+                                    <button onclick="bersihkanLog()" class="text-xs text-rose-500 hover:underline">Clear Logs</button>
+                                </h3>
+                                <div id="log-transaksi" class="space-y-2 max-h-40 overflow-y-auto pr-2 text-xs text-slate-600"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. HALAMAN CRUD LOKASI GUDANG -->
+                <div id="page-lokasi" class="hidden space-y-6">
+                    <div>
+                        <h2 class="text-2xl font-bold text-slate-800">Manajemen Lokasi Gudang</h2>
+                        <p class="text-xs text-slate-500">Kelola dan daftar sebaran gudang Anda di berbagai wilayah penyimpanan</p>
+                    </div>
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                        <!-- Form Lokasi -->
+                        <div class="lg:col-span-4">
+                            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                                <h3 id="form-lokasi-title" class="text-base font-bold text-slate-800 mb-4 flex items-center gap-2">
+                                    <i class="fa-solid fa-circle-plus text-blue-500"></i> Tambah Gudang Baru
+                                </h3>
+                                <form id="form-crud-lokasi" onsubmit="simpanLokasi(event)" class="space-y-4">
+                                    <input type="hidden" id="edit-lokasi-id" value="">
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Nama Lokasi Gudang</label>
+                                        <input type="text" id="lokasi-nama" required class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none" placeholder="Contoh: Indarung V">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Alamat Lengkap</label>
+                                        <textarea id="lokasi-alamat" required class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none" placeholder="Raw Mill/ Kiln/ Finish Mill" rows="4"></textarea>
+                                    </div>
+                                    <div class="flex gap-2">
+                                        <button type="submit" class="flex-1 bg-blue-600 text-white p-3 rounded-xl font-bold text-sm hover:bg-blue-700 transition">Simpan</button>
+                                        <button type="button" id="btn-cancel-lokasi" onclick="resetFormLokasi()" class="hidden px-4 bg-slate-100 text-slate-700 rounded-xl font-bold text-sm hover:bg-slate-200 border">Batal</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                        <!-- Tabel Lokasi -->
+                        <div class="lg:col-span-8">
+                            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                                <table class="w-full text-left border-collapse">
+                                    <thead>
+                                        <tr class="bg-slate-50 text-slate-500 text-xs font-bold uppercase border-b">
+                                            <th class="p-4">Nama Gudang</th>
+                                            <th class="p-4">Alamat Gudang</th>
+                                            <th class="p-4 text-center">Aksi</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tabel-lokasi-crud" class="divide-y text-sm"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. HALAMAN CRUD KATALOG BARANG -->
+                <div id="page-barang" class="hidden space-y-6">
+                    <div>
+                        <h2 class="text-2xl font-bold text-slate-800">Katalog Master Barang (Jenis Barang)</h2>
+                        <p class="text-xs text-slate-500">Tambahkan atau kelola spesifikasi jenis barang dasar yang dapat didistribusikan ke gudang</p>
+                    </div>
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                        <!-- Form Katalog Barang -->
+                        <div class="lg:col-span-4">
+                            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                                <h3 id="form-barang-title" class="text-base font-bold text-slate-800 mb-4 flex items-center gap-2">
+                                    <i class="fa-solid fa-circle-plus text-indigo-500"></i> Registrasi Jenis Barang
+                                </h3>
+                                <form id="form-crud-barang" onsubmit="simpanBarang(event)" class="space-y-4">
+                                    <input type="hidden" id="edit-barang-id" value="">
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Kode Barang (Unique)</label>
+                                        <input type="text" id="barang-kode" required class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none" placeholder="Contoh: BRG-100">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Nama Barang / Spesifikasi</label>
+                                        <input type="text" id="barang-nama" required class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none" placeholder="Contoh: Bearing">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Satuan</label>
+                                        <input type="text" id="barang-satuan" required class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none" placeholder="Contoh: unit, pcs, dus">
+                                    </div>
+                                    <div class="flex gap-2">
+                                        <button type="submit" class="flex-1 bg-indigo-600 text-white p-3 rounded-xl font-bold text-sm hover:bg-indigo-700 transition">Simpan</button>
+                                        <button type="button" id="btn-cancel-barang" onclick="resetFormBarang()" class="hidden px-4 bg-slate-100 text-slate-700 rounded-xl font-bold text-sm hover:bg-slate-200 border">Batal</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                        <!-- Tabel Katalog Barang -->
+                        <div class="lg:col-span-8">
+                            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                                <table class="w-full text-left border-collapse">
+                                    <thead>
+                                        <tr class="bg-slate-50 text-slate-500 text-xs font-bold uppercase border-b">
+                                            <th class="p-4">Kode</th>
+                                            <th class="p-4">Nama Barang</th>
+                                            <th class="p-4">Satuan</th>
+                                            <th class="p-4 text-center">Aksi</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tabel-barang-crud" class="divide-y text-sm"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4. HALAMAN CRUD ALOKASI STOK -->
+                <div id="page-stok" class="hidden space-y-6">
+                    <div>
+                        <h2 class="text-2xl font-bold text-slate-800">Manajemen Alokasi & Distribusi Stok</h2>
+                        <p class="text-xs text-slate-500">Alokasikan barang terdaftar ke berbagai gudang berdasarkan kondisi baru atau bekas layak pakai</p>
+                    </div>
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                        <!-- Form Distribusi Stok -->
+                        <div class="lg:col-span-4">
+                            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                                <h3 id="form-stok-title" class="text-base font-bold text-slate-800 mb-4 flex items-center gap-2">
+                                    <i class="fa-solid fa-circle-plus text-emerald-500"></i> Alokasikan Stok
+                                </h3>
+                                <form id="form-crud-stok" onsubmit="simpanStok(event)" class="space-y-4">
+                                    <input type="hidden" id="edit-stok-id" value="">
+                                    
+                                    <div id="stok-barang-container">
+                                        <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Pilih Barang</label>
+                                        <select id="stok-barang-select" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none">
+                                            <option value="">-- Pilih Katalog Barang --</option>
+                                        </select>
+                                    </div>
+                                    <div id="stok-lokasi-container">
+                                        <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Lokasi Gudang</label>
+                                        <select id="stok-lokasi-select" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none">
+                                            <option value="">-- Pilih Lokasi Gudang --</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Kondisi Barang</label>
+                                        <select id="stok-kondisi" required class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none">
+                                            <option value="Baru">Baru</option>
+                                            <option value="Bekas Layak Pakai">Bekas Layak Pakai</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Jumlah Unit Stok</label>
+                                        <input type="number" id="stok-jumlah" required min="0" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none" placeholder="Masukkan jumlah unit">
+                                    </div>
+                                    <div class="flex gap-2">
+                                        <button type="submit" class="flex-1 bg-emerald-600 text-white p-3 rounded-xl font-bold text-sm hover:bg-emerald-700 transition">Simpan Stok</button>
+                                        <button type="button" id="btn-cancel-stok" onclick="resetFormStok()" class="hidden px-4 bg-slate-100 text-slate-700 rounded-xl font-bold text-sm hover:bg-slate-200 border">Batal</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                        <!-- Tabel Alokasi Stok -->
+                        <div class="lg:col-span-8">
+                            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                                <table class="w-full text-left border-collapse">
+                                    <thead>
+                                        <tr class="bg-slate-50 text-slate-500 text-xs font-bold uppercase border-b">
+                                            <th class="p-4">Barang</th>
+                                            <th class="p-4">Lokasi Gudang</th>
+                                            <th class="p-4">Kondisi</th>
+                                            <th class="p-4 text-right">Stok</th>
+                                            <th class="p-4 text-center">Aksi</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tabel-inventory-crud" class="divide-y text-sm"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- SCRIPT UTAMA KONEKSI, SIDEBAR & SINKRONISASI DATABASES -->
+    <script>
+        const API_URL = 'http://localhost:3000';
+        let isSimulationMode = true;
+        let isSidebarMinimized = false;
+
+        // DATA SIMULASI (CADANGAN JIKA OFFLINE)
+        let databaseLokasi = [
+            { id: 1, nama_lokasi: "Gudang Utama Jakarta", alamat: "Jl. Sudirman No. 1" },
+            { id: 2, nama_lokasi: "Gudang Cabang Bandung", alamat: "Jl. Asia Afrika No. 45" }
+        ];
+
+        let databaseBarang = [
+            { id: 1, kode_barang: "BRG-001", nama_barang: "Printer Epson L3210", satuan: "unit" },
+            { id: 2, kode_barang: "BRG-002", nama_barang: "Monitor Samsung 24 Inch", satuan: "unit" }
+        ];
+
+        let databaseStokSimulasi = [
+            { id_stok: 1, id_barang: 1, kode_barang: "BRG-001", nama_barang: "Printer Epson L3210", id_lokasi: 1, nama_lokasi: "Gudang Utama Jakarta", kondisi: "Baru", jumlah_stok: 15, satuan: "unit" },
+            { id_stok: 2, id_barang: 1, kode_barang: "BRG-001", nama_barang: "Printer Epson L3210", id_lokasi: 2, nama_lokasi: "Gudang Cabang Bandung", kondisi: "Bekas Layak Pakai", jumlah_stok: 5, satuan: "unit" },
+            { id_stok: 3, id_barang: 2, kode_barang: "BRG-002", nama_barang: "Monitor Samsung 24 Inch", id_lokasi: 1, nama_lokasi: "Gudang Utama Jakarta", kondisi: "Baru", jumlah_stok: 8, satuan: "unit" }
+        ];
+
+        let dataStokAktif = [];
+
+        // SIDEBAR COLLAPSIBLE FUNCTION
+        function toggleSidebar() {
+            const sidebar = document.querySelector('aside');
+            const toggleIcon = document.getElementById('sidebar-toggle-icon');
+            const toggleText = document.getElementById('sidebar-toggle-text');
+            const brandInfo = document.getElementById('brand-info');
+            const navHeading = document.getElementById('nav-heading');
+            const dbLabel = document.getElementById('db-label');
+            const dbBadge = document.getElementById('db-status-badge');
+            const dbStatusText = document.getElementById('db-status-text');
+
+            isSidebarMinimized = !isSidebarMinimized;
+
+            if (isSidebarMinimized) {
+                sidebar.classList.remove('md:w-64');
+                sidebar.classList.add('md:w-20');
+                toggleIcon.className = "fa-solid fa-chevron-right";
+                
+                if (toggleText) toggleText.classList.add('hidden');
+                if (brandInfo) brandInfo.classList.add('hidden');
+                if (navHeading) navHeading.classList.add('hidden');
+                if (dbLabel) dbLabel.classList.add('hidden');
+                if (dbStatusText) dbStatusText.classList.add('hidden');
+                if (dbBadge) {
+                    dbBadge.classList.add('justify-center', 'p-1.5');
+                    dbBadge.classList.remove('px-2.5', 'py-2');
+                }
+
+                document.querySelectorAll('nav button span').forEach(span => span.classList.add('hidden'));
+                document.querySelectorAll('nav button').forEach(btn => btn.classList.add('justify-center'));
+            } else {
+                sidebar.classList.remove('md:w-20');
+                sidebar.classList.add('md:w-64');
+                toggleIcon.className = "fa-solid fa-chevron-left";
+
+                if (toggleText) toggleText.classList.remove('hidden');
+                if (brandInfo) brandInfo.classList.remove('hidden');
+                if (navHeading) navHeading.classList.remove('hidden');
+                if (dbLabel) dbLabel.classList.remove('hidden');
+                if (dbStatusText) dbStatusText.classList.remove('hidden');
+                if (dbBadge) {
+                    dbBadge.classList.remove('justify-center', 'p-1.5');
+                    dbBadge.classList.add('px-2.5', 'py-2');
+                }
+
+                document.querySelectorAll('nav button span').forEach(span => span.classList.remove('hidden'));
+                document.querySelectorAll('nav button').forEach(btn => btn.classList.remove('justify-center'));
+            }
+        }
+
+        // NAVIGATION PAGE SWITCHER
+        function switchPage(pageName) {
+            const pages = ['dashboard', 'lokasi', 'barang', 'stok'];
+            pages.forEach(p => {
+                document.getElementById(`page-${p}`).classList.add('hidden');
+                document.getElementById(`btn-menu-${p}`).className = `w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition duration-150 text-slate-300 hover:bg-slate-800 hover:text-white ${isSidebarMinimized ? 'justify-center' : ''}`;
+            });
+
+            document.getElementById(`page-${pageName}`).classList.remove('hidden');
+            document.getElementById(`btn-menu-${pageName}`).className = `w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition duration-150 bg-blue-600 text-white shadow-sm ${isSidebarMinimized ? 'justify-center' : ''}`;
+
+            muatSemuaData();
+        }
+
+        // DATABASE CONNECTION CHECK
+        async function cekKoneksiBackend() {
+            const badge = document.getElementById('db-status-badge');
+            const dot = document.getElementById('db-status-dot');
+            const statusText = document.getElementById('db-status-text');
+            const mobileStatus = document.getElementById('mobile-status');
+
+            try {
+                const response = await fetch(`${API_URL}/api/stok`);
+                if (response.ok) {
+                    isSimulationMode = false;
+                    badge.className = `px-2.5 py-2 rounded-lg flex items-center gap-2 bg-emerald-950/40 text-emerald-400 border border-emerald-800 shadow-sm ${isSidebarMinimized ? 'justify-center p-1.5' : ''}`;
+                    dot.className = "w-2.5 h-2.5 bg-emerald-500 rounded-full animate-pulse";
+                    statusText.textContent = "Database Terhubung";
+                    mobileStatus.textContent = "Live DB";
+                    tambahLog("Server aktif! Sukses terhubung ke database HeidiSQL.", "Masuk");
+                } else {
+                    throw new Error("Respon server bermasalah");
+                }
+            } catch (err) {
+                isSimulationMode = true;
+                badge.className = `px-2.5 py-2 rounded-lg flex items-center gap-2 bg-amber-950/40 text-amber-400 border border-amber-800 shadow-sm ${isSidebarMinimized ? 'justify-center p-1.5' : ''}`;
+                dot.className = "w-2.5 h-2.5 bg-amber-500 rounded-full animate-ping";
+                statusText.textContent = "Mode Simulasi (Off)";
+                mobileStatus.textContent = "Simulasi";
+                tambahLog("Server offline. Sistem otomatis menggunakan simulasi lokal.", "Biasa");
+            }
+            await muatSemuaData();
+        }
+
+        // LOAD DATA UTAMA
+        async function muatSemuaData() {
+            await muatLokasi();
+            await muatBarang();
+            await muatStok();
+        }
+
+        // LOAD LOKASI GUDANG
+        async function muatLokasi() {
+            if (!isSimulationMode) {
+                try {
+                    const response = await fetch(`${API_URL}/api/lokasi`);
+                    const result = await response.json();
+                    if (result.success) databaseLokasi = result.data;
+                } catch (e) { console.error(e); }
+            }
+            renderDropdownFilterGudang();
+            renderTabelLokasi();
+        }
+
+        // LOAD MASTER BARANG
+        async function muatBarang() {
+            if (!isSimulationMode) {
+                try {
+                    const response = await fetch(`${API_URL}/api/barang`);
+                    const result = await response.json();
+                    if (result.success) databaseBarang = result.data;
+                } catch (e) { console.error(e); }
+            }
+            renderTabelBarang();
+            renderDropdownFormStok();
+        }
+
+        // LOAD STOK GUDANG
+        async function muatStok() {
+            if (!isSimulationMode) {
+                try {
+                    const response = await fetch(`${API_URL}/api/stok`);
+                    const result = await response.json();
+                    if (result.success) {
+                        dataStokAktif = result.data.map(item => ({
+                            id_stok: item.id_stok,
+                            id_barang: item.id_barang,
+                            kode_barang: item.kode_barang,
+                            nama_barang: item.nama_barang,
+                            satuan: item.satuan,
+                            id_lokasi: item.id_lokasi,
+                            nama_lokasi: item.nama_lokasi,
+                            kondisi: item.kondisi,
+                            jumlah_stok: item.jumlah_stok
+                        }));
+                    }
+                } catch (e) { console.error(e); }
+            } else {
+                dataStokAktif = [...databaseStokSimulasi];
+            }
+            renderTabelDanDropdown();
+            renderTabelInventory();
+        }
+
+        // RENDER FILTER DAN FORM SELECTS
+        function renderDropdownFilterGudang() {
+            const selectFilter = document.getElementById('filter-gudang');
+            const selectStokLokasi = document.getElementById('stok-lokasi-select');
+            
+            const terpilihFilter = selectFilter.value;
+
+            selectFilter.innerHTML = '<option value="semua">Semua Lokasi</option>';
+            selectStokLokasi.innerHTML = '<option value="">-- Pilih Lokasi Gudang --</option>';
+
+            databaseLokasi.forEach(loc => {
+                selectFilter.innerHTML += `<option value="${loc.nama_lokasi}">${loc.nama_lokasi}</option>`;
+                selectStokLokasi.innerHTML += `<option value="${loc.id}">${loc.nama_lokasi}</option>`;
+            });
+
+            selectFilter.value = terpilihFilter || 'semua';
+        }
+
+        function renderDropdownFormStok() {
+            const selectStokBarang = document.getElementById('stok-barang-select');
+            selectStokBarang.innerHTML = '<option value="">-- Pilih Katalog Barang --</option>';
+            databaseBarang.forEach(b => {
+                selectStokBarang.innerHTML += `<option value="${b.id}">${b.nama_barang} (${b.kode_barang})</option>`;
+            });
+        }
+
+        // RENDER DASHBOARD STOK DAN DROPDOWN TRANSAKSI KELUAR
+        function renderTabelDanDropdown() {
+            const tableBody = document.getElementById('tabel-stok');
+            const selectKeluar = document.getElementById('select-stok-keluar');
+            const filterGudang = document.getElementById('filter-gudang').value;
+            const filterKondisi = document.getElementById('filter-kondisi').value;
+
+            tableBody.innerHTML = '';
+            selectKeluar.innerHTML = '<option value="">-- Pilih Barang di Gudang Tertentu --</option>';
+
+            let totalBaru = 0;
+            let totalBekas = 0;
+            let listLokasi = new Set();
+            let listJenisBarang = new Set();
+
+            if (dataStokAktif.length === 0) {
+                tableBody.innerHTML = '<tr><td colspan="4" class="p-4 text-center text-slate-400">Database kosong. Alokasikan stok baru di halaman Manajemen Stok!</td></tr>';
+                return;
+            }
+
+            dataStokAktif.forEach(item => {
+                if (item.jumlah_stok > 0) {
+                    if (item.kondisi === "Baru") totalBaru += item.jumlah_stok;
+                    if (item.kondisi.startsWith("Bekas")) totalBekas += item.jumlah_stok;
+                    listLokasi.add(item.nama_lokasi);
+                    listJenisBarang.add(item.nama_barang);
+                }
+
+                const cocokGudang = (filterGudang === 'semua' || item.nama_lokasi === filterGudang);
+                const cocokKondisi = (filterKondisi === 'semua' || item.kondisi === filterKondisi || (filterKondisi === "Bekas Layak Pakai" && item.kondisi.startsWith("Bekas")));
+
+                if (cocokGudang && cocokKondisi) {
+                    tableBody.innerHTML += `
+                        <tr class="hover:bg-slate-50 border-b border-slate-100 transition duration-150">
+                            <td class="p-4 font-semibold text-slate-700">
+                                ${item.nama_barang} <span class="text-xs text-slate-400 block font-normal">${item.kode_barang}</span>
+                            </td>
+                            <td class="p-4 text-slate-600">
+                                <i class="fa-solid fa-location-dot text-blue-500 mr-1"></i> ${item.nama_lokasi}
+                            </td>
+                            <td class="p-4">
+                                <span class="px-2.5 py-1 rounded-full text-xs font-semibold ${item.kondisi === 'Baru' ? 'bg-blue-100 text-blue-700' : 'bg-amber-100 text-amber-700'}">
+                                    ${item.kondisi}
+                                </span>
+                            </td>
+                            <td class="p-4 text-right font-bold text-base ${item.jumlah_stok > 0 ? 'text-slate-800' : 'text-rose-500'}">
+                                ${item.jumlah_stok} <span class="text-xs font-normal text-slate-400">${item.satuan}</span>
+                            </td>
+                        </tr>
+                    `;
+                }
+
+                if (item.jumlah_stok > 0) {
+                    selectKeluar.innerHTML += `
+                        <option value="${item.id_stok}">
+                            [${item.kondisi}] ${item.nama_barang} - ${item.nama_lokasi} (Sisa: ${item.jumlah_stok} ${item.satuan})
+                        </option>
+                    `;
+                }
+            });
+
+            document.getElementById('stat-baru').textContent = totalBaru.toLocaleString('id-ID') + " unit";
+            document.getElementById('stat-bekas').textContent = totalBekas.toLocaleString('id-ID') + " unit";
+            document.getElementById('stat-lokasi').textContent = databaseLokasi.length + " Gudang";
+            document.getElementById('stat-barang').textContent = databaseBarang.length + " Jenis";
+        }
+
+        // ==========================================
+        //  LOGIKA TRANSAKSI KELUAR (DASHBOARD)
+        // ==========================================
+        async function prosesBarangKeluar(event) {
+            event.preventDefault();
+            const idStok = parseInt(document.getElementById('select-stok-keluar').value);
+            const jumlahKeluar = parseInt(document.getElementById('jumlah-keluar').value);
+            const keterangan = document.getElementById('ket-keluar').value;
+
+            if (!idStok) {
+                tampilkanNotif("Silakan pilih jenis stok & lokasi terlebih dahulu!", false);
+                return;
+            }
+
+            if (!isSimulationMode) {
+                try {
+                    const response = await fetch(`${API_URL}/api/transaksi-keluar`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ id_stok: idStok, jumlah: jumlahKeluar, keterangan: keterangan })
+                    });
+                    const result = await response.json();
+                    if (result.success) {
+                        tampilkanNotif(result.message, true);
+                        tambahLog(`[Live DB] Pemakaian ${jumlahKeluar} unit barang. Keterangan: "${keterangan}"`, "Keluar");
+                        document.getElementById('form-keluar').reset();
+                        await muatStok();
+                    } else {
+                        tampilkanNotif(`Gagal: ${result.message}`, false);
+                    }
+                } catch (e) { tampilkanNotif("Koneksi bermasalah!", false); }
+            } else {
+                const target = dataStokAktif.find(i => i.id_stok === idStok);
+                if (target && target.jumlah_stok >= jumlahKeluar) {
+                    target.jumlah_stok -= jumlahKeluar;
+                    tambahLog(`[Simulasi] Pemakaian ${jumlahKeluar} ${target.satuan} ${target.nama_barang} (${target.kondisi}) di ${target.nama_lokasi}`, "Keluar");
+                    tampilkanNotif(`Simulasi Berhasil! Stok terpotong otomatis.`, true);
+                    document.getElementById('form-keluar').reset();
+                    renderTabelDanDropdown();
+                    renderTabelInventory();
+                } else {
+                    tampilkanNotif("Gagal! Stok tidak mencukupi.", false);
+                }
+            }
+        }
+
+        // ==========================================
+        //  LOGIKA CRUD LOKASI
+        // ==========================================
+        function renderTabelLokasi() {
+            const tableBody = document.getElementById('tabel-lokasi-crud');
+            tableBody.innerHTML = '';
+            databaseLokasi.forEach(loc => {
+                tableBody.innerHTML += `
+                    <tr class="hover:bg-slate-50 border-b">
+                        <td class="p-4 font-bold text-slate-800">${loc.nama_lokasi}</td>
+                        <td class="p-4 text-slate-600">${loc.alamat}</td>
+                        <td class="p-4 text-center">
+                            <button onclick="editLokasi(${loc.id})" class="px-2.5 py-1 text-blue-600 hover:bg-slate-100 rounded-lg"><i class="fa-solid fa-pen"></i></button>
+                            <button onclick="hapusLokasi(${loc.id})" class="px-2.5 py-1 text-rose-600 hover:bg-rose-50 rounded-lg"><i class="fa-solid fa-trash"></i></button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        async function simpanLokasi(event) {
+            event.preventDefault();
+            const id = document.getElementById('edit-lokasi-id').value;
+            const nama_lokasi = document.getElementById('lokasi-nama').value.trim();
+            const alamat = document.getElementById('lokasi-alamat').value.trim();
+
+            if (!isSimulationMode) {
+                try {
+                    const method = id ? 'PUT' : 'POST';
+                    const url = id ? `${API_URL}/api/lokasi/${id}` : `${API_URL}/api/lokasi`;
+                    const response = await fetch(url, {
+                        method: method,
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ nama_lokasi, alamat })
+                    });
+                    const result = await response.json();
+                    if (result.success) {
+                        tampilkanNotif(result.message, true);
+                        resetFormLokasi();
+                        await muatLokasi();
+                    } else {
+                        tampilkanNotif(result.message, false);
+                    }
+                } catch (e) { tampilkanNotif("Koneksi ke server bermasalah!", false); }
+            } else {
+                if (id) {
+                    const target = databaseLokasi.find(l => l.id == id);
+                    if (target) { target.nama_lokasi = nama_lokasi; target.alamat = alamat; }
+                } else {
+                    const idBaru = databaseLokasi.length > 0 ? Math.max(...databaseLokasi.map(l => l.id)) + 1 : 1;
+                    databaseLokasi.push({ id: idBaru, nama_lokasi, alamat });
+                }
+                tampilkanNotif("Lokasi berhasil disimpan (Simulasi)!", true);
+                resetFormLokasi();
+                muatDropdownLokasi();
+                renderTabelLokasi();
+            }
+        }
+
+        function editLokasi(id) {
+            const loc = databaseLokasi.find(l => l.id == id);
+            if (loc) {
+                document.getElementById('edit-lokasi-id').value = loc.id;
+                document.getElementById('lokasi-nama').value = loc.nama_lokasi;
+                document.getElementById('lokasi-alamat').value = loc.alamat;
+                document.getElementById('form-lokasi-title').innerHTML = `<i class="fa-solid fa-pen text-blue-500"></i> Edit Informasi Gudang`;
+                document.getElementById('btn-cancel-lokasi').classList.remove('hidden');
+            }
+        }
+
+        function resetFormLokasi() {
+            document.getElementById('form-crud-lokasi').reset();
+            document.getElementById('edit-lokasi-id').value = "";
+            document.getElementById('form-lokasi-title').innerHTML = `<i class="fa-solid fa-circle-plus text-blue-500"></i> Tambah Gudang Baru`;
+            document.getElementById('btn-cancel-lokasi').classList.add('hidden');
+        }
+
+        async function hapusLokasi(id) {
+            if (!isSimulationMode) {
+                try {
+                    const response = await fetch(`${API_URL}/api/lokasi/${id}`, { method: 'DELETE' });
+                    const result = await response.json();
+                    if (result.success) {
+                        tampilkanNotif(result.message, true);
+                        await muatLokasi();
+                    } else {
+                        tampilkanNotif(result.message, false);
+                    }
+                } catch (e) { tampilkanNotif("Gagal menghapus!", false); }
+            } else {
+                databaseLokasi = databaseLokasi.filter(l => l.id != id);
+                tampilkanNotif("Lokasi terhapus (Simulasi)!", true);
+                muatDropdownLokasi();
+                renderTabelLokasi();
+            }
+        }
+
+        // ==========================================
+        //  LOGIKA CRUD KATALOG BARANG
+        // ==========================================
+        function renderTabelBarang() {
+            const tableBody = document.getElementById('tabel-barang-crud');
+            tableBody.innerHTML = '';
+            databaseBarang.forEach(b => {
+                tableBody.innerHTML += `
+                    <tr class="hover:bg-slate-50 border-b">
+                        <td class="p-4 font-bold text-indigo-600">${b.kode_barang}</td>
+                        <td class="p-4 text-slate-800 font-medium">${b.nama_barang}</td>
+                        <td class="p-4 text-slate-500">${b.satuan}</td>
+                        <td class="p-4 text-center">
+                            <button onclick="editBarang(${b.id})" class="px-2.5 py-1 text-blue-600 hover:bg-slate-100 rounded-lg"><i class="fa-solid fa-pen"></i></button>
+                            <button onclick="hapusBarang(${b.id})" class="px-2.5 py-1 text-rose-600 hover:bg-rose-50 rounded-lg"><i class="fa-solid fa-trash"></i></button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        async function simpanBarang(event) {
+            event.preventDefault();
+            const id = document.getElementById('edit-barang-id').value;
+            const kode_barang = document.getElementById('barang-kode').value.trim();
+            const nama_barang = document.getElementById('barang-nama').value.trim();
+            const satuan = document.getElementById('barang-satuan').value.trim();
+
+            if (!isSimulationMode) {
+                try {
+                    const method = id ? 'PUT' : 'POST';
+                    const url = id ? `${API_URL}/api/barang/${id}` : `${API_URL}/api/barang`;
+                    const response = await fetch(url, {
+                        method: method,
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ kode_barang, nama_barang, satuan })
+                    });
+                    const result = await response.json();
+                    if (result.success) {
+                        tampilkanNotif(result.message, true);
+                        resetFormBarang();
+                        await muatBarang();
+                    } else {
+                        tampilkanNotif(result.message, false);
+                    }
+                } catch (e) { tampilkanNotif("Koneksi gagal!", false); }
+            } else {
+                if (id) {
+                    const target = databaseBarang.find(b => b.id == id);
+                    if (target) { target.kode_barang = kode_barang; target.nama_barang = nama_barang; target.satuan = satuan; }
+                } else {
+                    const idBaru = databaseBarang.length > 0 ? Math.max(...databaseBarang.map(b => b.id)) + 1 : 1;
+                    databaseBarang.push({ id: idBaru, kode_barang, nama_barang, satuan });
+                }
+                tampilkanNotif("Data katalog barang disimpan (Simulasi)!", true);
+                resetFormBarang();
+                renderTabelBarang();
+                renderDropdownFormStok();
+            }
+        }
+
+        function editBarang(id) {
+            const b = databaseBarang.find(item => item.id == id);
+            if (b) {
+                document.getElementById('edit-barang-id').value = b.id;
+                document.getElementById('barang-kode').value = b.kode_barang;
+                document.getElementById('barang-nama').value = b.nama_barang;
+                document.getElementById('barang-satuan').value = b.satuan;
+                document.getElementById('form-barang-title').innerHTML = `<i class="fa-solid fa-pen text-indigo-500"></i> Edit Katalog Barang`;
+                document.getElementById('btn-cancel-barang').classList.remove('hidden');
+            }
+        }
+
+        function resetFormBarang() {
+            document.getElementById('form-crud-barang').reset();
+            document.getElementById('edit-barang-id').value = "";
+            document.getElementById('form-barang-title').innerHTML = `<i class="fa-solid fa-circle-plus text-indigo-500"></i> Registrasi Jenis Barang`;
+            document.getElementById('btn-cancel-barang').classList.add('hidden');
+        }
+
+        async function hapusBarang(id) {
+            if (!isSimulationMode) {
+                try {
+                    const response = await fetch(`${API_URL}/api/barang/${id}`, { method: 'DELETE' });
+                    const result = await response.json();
+                    if (result.success) {
+                        tampilkanNotif(result.message, true);
+                        await muatBarang();
+                    } else {
+                        tampilkanNotif(result.message, false);
+                    }
+                } catch (e) { tampilkanNotif("Gagal menghapus barang!", false); }
+            } else {
+                databaseBarang = databaseBarang.filter(b => b.id != id);
+                tampilkanNotif("Barang dihapus (Simulasi)!", true);
+                renderTabelBarang();
+                renderDropdownFormStok();
+            }
+        }
+
+        // ==========================================
+        //  LOGIKA CRUD ALOKASI STOK
+        // ==========================================
+        function renderTabelInventory() {
+            const tableBody = document.getElementById('tabel-inventory-crud');
+            tableBody.innerHTML = '';
+            dataStokAktif.forEach(st => {
+                tableBody.innerHTML += `
+                    <tr class="hover:bg-slate-50 border-b">
+                        <td class="p-4 font-semibold text-slate-800">${st.nama_barang}</td>
+                        <td class="p-4 text-slate-600"><i class="fa-solid fa-location-dot text-blue-500 mr-1"></i> ${st.nama_lokasi}</td>
+                        <td class="p-4"><span class="px-2 py-0.5 rounded text-xs font-semibold bg-blue-100 text-blue-700">${st.kondisi}</span></td>
+                        <td class="p-4 text-right font-bold text-slate-700">${st.jumlah_stok} ${st.satuan}</td>
+                        <td class="p-4 text-center">
+                            <button onclick="editStok(${st.id_stok})" class="px-2.5 py-1 text-blue-600 hover:bg-slate-100 rounded-lg"><i class="fa-solid fa-pen"></i></button>
+                            <button onclick="hapusStok(${st.id_stok})" class="px-2.5 py-1 text-rose-600 hover:bg-rose-50 rounded-lg"><i class="fa-solid fa-trash"></i></button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        async function simpanStok(event) {
+            event.preventDefault();
+            const id = document.getElementById('edit-stok-id').value;
+            const id_barang = document.getElementById('stok-barang-select').value;
+            const id_lokasi = document.getElementById('stok-lokasi-select').value;
+            const kondisi = document.getElementById('stok-kondisi').value;
+            const jumlah_stok = parseInt(document.getElementById('stok-jumlah').value);
+
+            if (!isSimulationMode) {
+                try {
+                    const method = id ? 'PUT' : 'POST';
+                    const url = id ? `${API_URL}/api/stok/${id}` : `${API_URL}/api/stok`;
+                    const body = id ? { jumlah_stok, kondisi } : { id_barang, id_lokasi, kondisi, jumlah_stok };
+
+                    const response = await fetch(url, {
+                        method: method,
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(body)
+                    });
+                    const result = await response.json();
+                    if (result.success) {
+                        tampilkanNotif(result.message, true);
+                        resetFormStok();
+                        await muatStok();
+                    } else {
+                        tampilkanNotif(result.message, false);
+                    }
+                } catch (e) { tampilkanNotif("Gagal sinkron database!", false); }
+            } else {
+                if (id) {
+                    const target = databaseStokSimulasi.find(st => st.id_stok == id);
+                    if (target) { target.jumlah_stok = jumlah_stok; target.kondisi = kondisi; }
+                } else {
+                    const itemSelect = databaseBarang.find(b => b.id == id_barang);
+                    const locSelect = databaseLokasi.find(l => l.id == id_lokasi);
+                    
+                    if (!itemSelect || !locSelect) return tampilkanNotif("Barang/Lokasi tidak valid!", false);
+
+                    const idBaru = databaseStokSimulasi.length > 0 ? Math.max(...databaseStokSimulasi.map(st => st.id_stok)) + 1 : 1;
+                    databaseStokSimulasi.push({
+                        id_stok: idBaru,
+                        id_barang: itemSelect.id,
+                        kode_barang: itemSelect.kode_barang,
+                        nama_barang: itemSelect.nama_barang,
+                        id_lokasi: locSelect.id,
+                        nama_lokasi: locSelect.nama_lokasi,
+                        kondisi,
+                        jumlah_stok,
+                        satuan: itemSelect.satuan
+                    });
+                }
+                tampilkanNotif("Stok terupdate (Simulasi)!", true);
+                resetFormStok();
+                await muatStok();
+            }
+        }
+
+        function editStok(id) {
+            const st = dataStokAktif.find(item => item.id_stok == id);
+            if (st) {
+                document.getElementById('edit-stok-id').value = st.id_stok;
+                document.getElementById('stok-barang-container').classList.add('hidden');
+                document.getElementById('stok-lokasi-container').classList.add('hidden');
+                document.getElementById('stok-kondisi').value = st.kondisi;
+                document.getElementById('stok-jumlah').value = st.jumlah_stok;
+
+                document.getElementById('form-stok-title').innerHTML = `<i class="fa-solid fa-pen text-emerald-500"></i> Edit Jumlah Stok`;
+                document.getElementById('btn-cancel-stok').classList.remove('hidden');
+            }
+        }
+
+        function resetFormStok() {
+            document.getElementById('form-crud-stok').reset();
+            document.getElementById('edit-stok-id').value = "";
+            document.getElementById('stok-barang-container').classList.remove('hidden');
+            document.getElementById('stok-lokasi-container').classList.remove('hidden');
+            document.getElementById('form-stok-title').innerHTML = `<i class="fa-solid fa-circle-plus text-emerald-500"></i> Alokasikan Stok`;
+            document.getElementById('btn-cancel-stok').classList.add('hidden');
+        }
+
+        async function hapusStok(id) {
+            if (!isSimulationMode) {
+                try {
+                    const response = await fetch(`${API_URL}/api/stok/${id}`, { method: 'DELETE' });
+                    const result = await response.json();
+                    if (result.success) {
+                        tampilkanNotif(result.message, true);
+                        await muatStok();
+                    } else {
+                        tampilkanNotif(result.message, false);
+                    }
+                } catch (e) { tampilkanNotif("Gagal menghapus!", false); }
+            } else {
+                databaseStokSimulasi = databaseStokSimulasi.filter(st => st.id_stok != id);
+                tampilkanNotif("Stok dihapus (Simulasi)!", true);
+                await muatStok();
+            }
+        }
+
+        // ==========================================
+        //  HELPER NOTIFIKASI & LOGGING
+        // ==========================================
+        function tampilkanNotif(pesan, sukses = true) {
+            const box = document.getElementById('notif-box');
+            const text = document.getElementById('notif-text');
+            const icon = document.getElementById('notif-icon');
+
+            text.textContent = pesan;
+            if (sukses) {
+                box.className = "mb-6 p-4 rounded-xl text-white font-medium flex items-center justify-between shadow-sm bg-emerald-500 transition-all duration-300";
+                icon.className = "fa-solid fa-circle-check text-xl";
+            } else {
+                box.className = "mb-6 p-4 rounded-xl text-white font-medium flex items-center justify-between shadow-sm bg-rose-500 transition-all duration-300";
+                icon.className = "fa-solid fa-triangle-exclamation text-xl";
+            }
+            box.classList.remove('hidden');
+            setTimeout(closeNotif, 5000);
+        }
+
+        function closeNotif() {
+            document.getElementById('notif-box').classList.add('hidden');
+        }
+
+        function tambahLog(info, tipe) {
+            const logBox = document.getElementById('log-transaksi');
+            const waktu = new Date().toLocaleTimeString('id-ID');
+            let warnaKiri = "border-slate-400";
+            if (tipe === "Keluar") warnaKiri = "border-rose-500 bg-rose-50/50";
+            if (tipe === "Masuk") warnaKiri = "border-emerald-500 bg-emerald-50/50";
+
+            logBox.innerHTML = `
+                <div class="p-2.5 rounded border-l-4 ${warnaKiri} transition duration-150">
+                    <span class="font-semibold text-slate-400 mr-2">[${waktu}]</span> ${info}
+                </div>
+            ` + logBox.innerHTML;
+        }
+
+        function bersihkanLog() {
+            document.getElementById('log-transaksi').innerHTML = '<div class="p-2 bg-slate-50 rounded border-l-2 border-slate-400">Histori dibersihkan.</div>';
+        }
+
+        window.onload = async function() {
+            await cekKoneksiBackend();
+        }
+    </script>
+</body>
+</html>
